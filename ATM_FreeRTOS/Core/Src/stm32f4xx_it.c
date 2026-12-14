@@ -8,7 +8,7 @@
 
 extern xSemaphoreHandle semIsrCapt, semIsrTMR ;
 void isrClearFlagsPending(void);
-//Q-II-3*************( pts)*******************************************
+
 void	isrHandlerCardDetection(void)
 {
  static signed portBASE_TYPE xHigherPriorityTaskWoken;
@@ -19,7 +19,7 @@ void	isrHandlerCardDetection(void)
 	
     isrClearFlagsPending();   
 }
-//Q-V-2*************( pts)*******************************************
+
 void isrHandlerTmr()
 {static signed portBASE_TYPE xHigherPriorityTaskWoken;
 	
