@@ -70,49 +70,46 @@ void tAuthentification(void *pvParameters);
 void tPinVerif(void *pvParameters);
 void tService(void *pvParameters);
 void timerTask(void *pvParameters);
-//Q-II-2*************( pts)*******************************************
+
 xSemaphoreHandle semIsrCapt = NULL;
-//Q-V-1*************( pts)*******
+
 xSemaphoreHandle semIsrTMR =NULL;
-//Q-III-2*************( pts)*******************************************
+
 xSemaphoreHandle mutex;
-//Q-II-4	***********( pts)********************
+
 xQueueHandle QCode,QCompte;
 //******************************************************************************
 int main(void)
 {
 	NVIC_PriorityGroupConfig( NVIC_PriorityGroup_4 );
-//Q-II-1*************( pts)*******************************************	
-//Ce semaphore est binaire parce qu'il est utilisé dans une routine d'interruption
-	//Q-II-2	***********( pts)*******************************************	
+
 	vSemaphoreCreateBinary(semIsrCapt );
-	//Q-V-1	***********( pts)*******************************************	
+
 	vSemaphoreCreateBinary(semIsrTMR );
-	//Q-II-4	***********( pts)********************
+	
 	QCode=xQueueCreate( 6, sizeof( tcode ) );
-  //Q-III-1*************( pts)*******************************************
 //Le traitement d'exlusivité se fait par mutex
 	mutex=xSemaphoreCreateMutex();
-		//Q-III-3	***********( pts)********************
+	
 	QCompte=xQueueCreate( 6, sizeof( tCompte ) );
-	//Q-I-1***************(  pts)**********************************************	
+	
 	xTaskCreate( tDefault , (const signed char*)"tache par defaut", STACK_SIZE_MIN, NULL, tskIDLE_PRIORITY+1, Handle_tDefault );
-	//Q-II-5*************( pts)*******************************************	
+	
 	xTaskCreate( tAuthentification  , (const signed char*)"Authentification ", STACK_SIZE_MIN, NULL, tskIDLE_PRIORITY+2, NULL );
 	
-//Q-III-4*************( pts)*******************************************	
+
 	xTaskCreate( tPinVerif  , (const signed char*)"Verification du PIN ", STACK_SIZE_MIN, NULL, tskIDLE_PRIORITY+2, NULL );
 	
-//Q-IV-1*************( pts)*******************************************	
+
 	xTaskCreate( tService  , (const signed char*)"Service ", STACK_SIZE_MIN, NULL, tskIDLE_PRIORITY+2, NULL );
 	
-//Q-V-3*************( pts)*******************************************	
+
 	xTaskCreate( timerTask  , (const signed char*)"Timer 10s ", STACK_SIZE_MIN, NULL, tskIDLE_PRIORITY+2, NULL );
 	
 	vTaskStartScheduler();
 }
 
-//Q-I-2***************(  pts)**********************************************
+
 void tDefault(void *pvParameters)
 {
 	for(;;)
@@ -120,7 +117,7 @@ void tDefault(void *pvParameters)
 		vTaskDelay(1000);
 	}
 }
-//Q-II-6***************(  pts)**********************************************
+
 void tAuthentification(void *pvParameters)
 {tcode code;
 	tCardInfo structInfo;
@@ -142,7 +139,7 @@ void tAuthentification(void *pvParameters)
 					}
 	}
 }
-//Q-III-5***************(  pts)**********************************************
+
 void tPinVerif(void *pvParameters)
 {
 tcode CodeI, CodeF;
@@ -169,7 +166,7 @@ tcode CodeI, CodeF;
 		if (Cmpt.RIB ==0) vTaskResume(Handle_tDefault);
 	}
 }
-//Q-IV-5***************(  pts)**********************************************
+
 void tService(void *pvParameters)
 {tCompte Cmpt;
 	tOper  O;
@@ -194,7 +191,7 @@ void tService(void *pvParameters)
 	}
 	
 }
-//Q-V-4***************(  pts)**********************************************
+
 void timerTask(void *pvParameters)
 {for(;;)
 	{xSemaphoreTake( semIsrTMR , portMAX_DELAY );
